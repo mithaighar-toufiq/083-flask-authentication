@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#083 Flask Authentication — Intermediate</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header><svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Flask authentication logo"><path d="M26 8h12M29 8v14L16 48a5 5 0 0 0 5 7h22a5 5 0 0 0 5-7L35 22V8" fill="none" stroke="#7fb2ff" stroke-width="4"/><path d="M22 40h20" stroke="#f0a202" stroke-width="4"/><circle cx="29" cy="47" r="2.6" fill="#7fb2ff"/><circle cx="37" cy="44" r="2" fill="#7fb2ff"/></svg>
+<div><div class="kicker">#083 · Intermediate</div><h1>Flask Authentication</h1><div>Register, log in, protected page — the Flask auth flow, simulated in-browser.</div></div></header>
+<main>
+<p class="note"><strong>SIMULATION:</strong> there is no Flask server here. This page mimics the register, then login, then session, then protected page flow in JavaScript so you can study it offline. Passwords are <strong>never stored in plaintext</strong>: each account stores a random salt + SHA-256(salt + password) via WebCrypto, in this browser's <code>localStorage</code> only. The equivalent real Flask code is in the README.</p>
+<div class="grid">
+<section class="card" id="authCard">
+<div class="tabs"><button id="tabLogin" class="on">Log in</button><button id="tabRegister">Register</button></div>
+<form id="loginForm" novalidate>
+<label for="loginUser">Username</label><input id="loginUser" autocomplete="username">
+<label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password">
+<div class="err" id="loginError" role="alert"></div>
+<button class="primary" id="loginBtn" type="submit">Log in</button>
+</form>
+<form id="registerForm" class="hidden" novalidate>
+<label for="regUser">Choose a username</label><input id="regUser" autocomplete="username">
+<label for="regPass">Password (8+ chars, letter + number)</label><input id="regPass" type="password" autocomplete="new-password">
+<label for="regPass2">Repeat password</label><input id="regPass2" type="password" autocomplete="new-password">
+<div class="err" id="regError" role="alert"></div>
+<button class="primary" id="regBtn" type="submit">Create account</button>
+</form>
+<p class="ok" id="authMsg" role="status"></p>
+</section>
+<section>
+<div class="card hidden" id="dash">
+<h2>Protected page</h2>
+<p>You are logged in as <strong id="whoami"></strong>. In real Flask this route would sit behind <code>@login_required</code>; here the session token in <code>localStorage</code> gates it.</p>
+<p class="mono" id="sessionInfo"></p>
+<button class="ghost" id="logoutBtn">Log out</button>
+<button class="danger" id="deleteBtn">Delete my account</button>
+</div>
+<div class="card hidden" id="lockedCard">
+<h2>Protected page</h2>
+<p class="empty">Locked. Register or log in to see the dashboard — exactly like a Flask route redirecting anonymous users to /login.</p>
+</div>
+<div class="card" style="margin-top:20px"><h2>What is actually stored</h2>
+<div id="inspector"><p class="empty">No accounts yet in this browser.</p></div>
+<h2 style="margin-top:22px">The Flask equivalent (sketch)</h2>
+<pre>@app.route("/register", methods=["GET", "POST"])
+def register():
+    # validate form, hash with werkzeug, save user
+    user = User(username=form.username.data,
+        password_hash=generate_password_hash(form.password.data))
+    db.session.add(user); db.session.commit()
+    return redirect(url_for("login"))
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    return render_template("dashboard.html",
+                           user=current_user)</pre>
+<p>Full runnable version: see README.md in this folder.</p>
+</div></section></div></main>
+<footer>Built by MITHAIGHAR TOUFIQ</footer>
+<script src="script.js"></script></body></html>
